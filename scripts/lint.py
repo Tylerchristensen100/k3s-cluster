@@ -71,6 +71,11 @@ def check_bundles() -> set[str]:
         helm = conf.get("helm") or {}
         if helm.get("chart") and helm.get("repo") and not helm.get("version"):
             err(fleet, "Helm chart must pin helm.version")
+        if helm.get("repo"):
+            extra = sorted(p.name for p in d.glob("*.y*ml") if p.name != "fleet.yaml")
+            if extra:
+                err(fleet, f"Fleet silently ignores raw manifests next to a Helm-repo chart ({', '.join(extra)}); "
+                           "move them to their own bundle (see infrastructure/cloudflare-tunnel-config)")
         if d.parent.name == "apps" and not conf.get("defaultNamespace"):
             err(fleet, "apps bundles must set defaultNamespace")
     return names

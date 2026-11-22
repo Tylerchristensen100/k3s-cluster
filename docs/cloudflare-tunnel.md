@@ -9,11 +9,14 @@ browser ──► Cloudflare edge (TLS, Access login) ──► tunnel ◄──
                                                     Traefik ──► app Ingress <app>.cluster.freethegnomes.org
 ```
 
+Two bundles, because Fleet ignores raw YAML next to a chart pulled from a Helm repo: `infrastructure/cloudflare-tunnel-config` (raw manifests) and `infrastructure/cloudflare-tunnel` (the chart, `dependsOn` the first).
+
 | What | Where |
 | --- | --- |
 | cloudflared (Helm chart [`cloudflare/cloudflare-tunnel`](https://github.com/cloudflare/helm-charts/tree/main/charts/cloudflare-tunnel), 2 replicas) | [`infrastructure/cloudflare-tunnel/fleet.yaml`](../infrastructure/cloudflare-tunnel/fleet.yaml) |
-| Tunnel credentials (`credentials.json`) | `infrastructure/cloudflare-tunnel/credentials.sealed.yaml` (SealedSecret `cloudflare-tunnel-credentials`) |
-| NetworkPolicy: DNS, Traefik and the public internet only (no LAN, no app pods) | [`infrastructure/cloudflare-tunnel/networkpolicy.yaml`](../infrastructure/cloudflare-tunnel/networkpolicy.yaml) |
+| Tunnel credentials (`credentials.json`) | `infrastructure/cloudflare-tunnel-config/credentials.sealed.yaml` (SealedSecret `cloudflare-tunnel-credentials`) |
+| NetworkPolicy: DNS, Traefik and the public internet only (no LAN, no app pods) | [`infrastructure/cloudflare-tunnel-config/networkpolicy.yaml`](../infrastructure/cloudflare-tunnel-config/networkpolicy.yaml) |
+| Namespace | Created by Fleet from `defaultNamespace` (deliberately no `namespace.yaml`, so neither bundle owns it) |
 | Access policy, DNS record, edge certificate | Cloudflare dashboard (not in Git) |
 
 The tunnel has a single rule: `*.cluster.freethegnomes.org` goes to Traefik, everything else gets 404. **An app is public only if its Ingress lists `<app>.cluster.freethegnomes.org`**. Traefik returns 404 for any other name.
@@ -53,8 +56,8 @@ Run all of this **on the PC** (PowerShell) unless noted.
 
    The name must match `tunnelName` in `fleet.yaml`. The JSON file is the tunnel's credential: anyone holding it can serve your hostnames.
 4. **Seal the credentials** (namespace `cloudflare-tunnel`, name `cloudflare-tunnel-credentials`, key `credentials.json`):
-   - Web UI: paste the full contents of the JSON file as the value of key `credentials.json`, then save the output as `infrastructure/cloudflare-tunnel/credentials.sealed.yaml`.
-   - Or the CLI from Git Bash (needs `kubeseal`): `scripts/seal.sh cloudflare-tunnel cloudflare-tunnel-credentials infrastructure/cloudflare-tunnel/credentials.sealed.yaml credentials.json=@"$HOME/.cloudflared/<TUNNEL-UUID>.json"`
+   - Web UI: paste the full contents of the JSON file as the value of key `credentials.json`, then save the output as `infrastructure/cloudflare-tunnel-config/credentials.sealed.yaml`.
+   - Or the CLI from Git Bash (needs `kubeseal`): `scripts/seal.sh cloudflare-tunnel cloudflare-tunnel-credentials infrastructure/cloudflare-tunnel-config/credentials.sealed.yaml credentials.json=@"$HOME/.cloudflared/<TUNNEL-UUID>.json"`
 
    Then `python scripts/lint.py`, commit and push. Keep the JSON out of the repo. Store it in a password manager and delete it from disk; you need it only to re-seal.
 5. **DNS:** `cloudflared tunnel route dns k3s-cluster "*.cluster.freethegnomes.org"`. This creates a proxied CNAME `*.cluster` -> `<TUNNEL-UUID>.cfargotunnel.com`. You can also create it in the DNS dashboard.
@@ -70,7 +73,7 @@ kubectl -n cloudflare-tunnel logs deploy/cloudflare-tunnel | grep -i "registered
 
 On the PC: `cloudflared tunnel info k3s-cluster` lists the active connectors. Opening a public URL in a private window should show the Access login first, then the app.
 
-If `networkpolicy`, `sealedsecret` or `resourcequota` is missing, Fleet did not deploy the raw manifests that sit next to the remote chart. Check the `github-infrastructure-cloudflare-tunnel` bundle in Rancher.
+If pods sit in `ContainerCreating` with `secret "cloudflare-tunnel-credentials" not found`, the `github-infrastructure-cloudflare-tunnel-config` bundle hasn't deployed or the SealedSecret didn't decrypt (`kubectl -n cloudflare-tunnel describe sealedsecret`).
 
 ## Publishing another app
 

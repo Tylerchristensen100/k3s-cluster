@@ -1,0 +1,9 @@
+# Raw manifests for the cloudflare-tunnel namespace: sealed tunnel credentials, NetworkPolicy,
+# LimitRange/ResourceQuota. They can't live next to the chart in infrastructure/cloudflare-tunnel:
+# Fleet ignores raw YAML in a bundle whose fleet.yaml pulls a chart from a Helm repo.
+# No Namespace manifest: Fleet creates the namespace from defaultNamespace, and leaving it
+# unowned avoids the "namespace not owned by us" conflict between two bundles (docs/runbook.md).
+defaultNamespace: cloudflare-tunnel
+
+dependsOn:
+  - name: github-infrastructure-sealed-secrets

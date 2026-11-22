@@ -5,7 +5,8 @@
 defaultNamespace: cloudflare-tunnel
 
 dependsOn:
-  - name: github-infrastructure-sealed-secrets
+  # credentials Secret, NetworkPolicy and quota (raw YAML can't sit next to a repo chart)
+  - name: github-infrastructure-cloudflare-tunnel-config
 
 helm:
   repo: https://cloudflare.github.io/helm-charts
@@ -22,7 +23,7 @@ helm:
       # Locally-managed tunnel created with `cloudflared tunnel create k3s-cluster`
       # (id acc42ed8-a734-4358-b9d3-679f16b7fbc0; DNS target acc42ed8-a734-4358-b9d3-679f16b7fbc0.cfargotunnel.com).
       tunnelName: k3s-cluster
-      # credentials.json comes from the SealedSecret in this directory, not from chart values,
+      # credentials.json comes from the SealedSecret in infrastructure/cloudflare-tunnel-config, not from chart values,
       # so no account id / tunnel secret is ever in Git in plain text.
       secretName: cloudflare-tunnel-credentials
       ingress:

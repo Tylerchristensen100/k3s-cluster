@@ -25,6 +25,7 @@ kubectl -n cert-manager get secret k3s-node-ca-secret -o jsonpath='{.data.ca\.cr
 | Symptom | Cause / fix |
 | --- | --- |
 | Bundle `...: invalid ownership metadata` | A resource exists from a different Helm release (e.g. after bundle layout changes). Delete that resource and let Fleet recreate it, then Force Update the GitRepo. |
+| A Helm-repo bundle deploys only the chart; the YAML files next to `fleet.yaml` never appear | Fleet ignores raw manifests in a bundle whose `fleet.yaml` sets `helm.repo`. Put them in a separate bundle and `dependsOn` it (e.g. `infrastructure/cloudflare-tunnel-config`). `scripts/lint.py` rejects this layout. |
 | `WaitingForDependency` forever | The `dependsOn` bundle name is wrong. Names are `<GitRepo name>-<path with dashes>`; the GitRepo is `github`. |
 | Everything lumped into one bundle named `github` | GitRepo `paths` is empty or a directory has no `fleet.yaml`. Set `paths: [infrastructure, apps]` and give each bundle dir a `fleet.yaml`. |
 | A duplicate GitRepo keeps coming back | `fleet/gitrepo.yaml` was inside a scanned path. It must stay outside `paths`. |

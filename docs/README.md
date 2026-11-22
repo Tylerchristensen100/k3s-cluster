@@ -30,6 +30,6 @@
 | Messages Archiver | `https://messages-archiver.k3s-node.home` | `apps/messages-archiver` + private repo chart |
 | Sealed Secrets web UI (seal-only) | `https://sealed-secrets-web.k3s-node.home` | `apps/sealed-secrets-web` |
 
-Infrastructure bundles (`infrastructure/`): `cert-manager-issuers`, `traefik`, `sealed-secrets`, `cloudflare-tunnel`.
+Infrastructure bundles (`infrastructure/`): `cert-manager-issuers`, `traefik`, `sealed-secrets`, `cloudflare-tunnel-config`, `cloudflare-tunnel`.
 
 Homepage, Uptime Kuma, Beszel, AdGuard Home and Home Assistant are also published at `https://<app>.cluster.freethegnomes.org` behind Cloudflare Access ([cloudflare-tunnel.md](cloudflare-tunnel.md)).
