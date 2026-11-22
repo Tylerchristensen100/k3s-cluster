@@ -9,7 +9,7 @@
 | [beszel.md](beszel.md) | Beszel hub and node agent setup |
 | [speedtest-tracker.md](speedtest-tracker.md) | Speedtest Tracker: APP_KEY secret, login, schedule |
 | [ingress.md](ingress.md) | Subdomain routing with Traefik, DNS, and TLS (internal CA) |
-| [cloudflare-tunnel.md](cloudflare-tunnel.md) | Public access via Cloudflare Tunnel + Access (`*.cluster.freethegnomes.org`) |
+| [cloudflare-tunnel.md](cloudflare-tunnel.md) | Public access via Cloudflare Tunnel + Access (`cluster.freethegnomes.org`, `<app>-cluster.freethegnomes.org`) |
 | [secrets.md](secrets.md) | Sealed Secrets: how to seal, what exists, what is outside Git |
 | [checks.md](checks.md) | What is validated, in CI and live, and how to run it |
 | [runbook.md](runbook.md) | Troubleshooting, CA key backup, PowerShell gotchas |
@@ -30,6 +30,6 @@
 | Messages Archiver | `https://messages-archiver.k3s-node.home` | `apps/messages-archiver` + private repo chart |
 | Sealed Secrets web UI (seal-only) | `https://sealed-secrets-web.k3s-node.home` | `apps/sealed-secrets-web` |
 
-Infrastructure bundles (`infrastructure/`): `cert-manager-issuers`, `traefik`, `sealed-secrets`, `cloudflare-tunnel-config`, `cloudflare-tunnel`.
+Infrastructure bundles (`infrastructure/`): `cert-manager-issuers`, `traefik`, `sealed-secrets`, `cloudflare-tunnel-config`, `cloudflare-tunnel`, `rancher-public`.
 
-Homepage, Uptime Kuma, Beszel, AdGuard Home and Home Assistant are also published at `https://<app>.cluster.freethegnomes.org` behind Cloudflare Access ([cloudflare-tunnel.md](cloudflare-tunnel.md)).
+Rancher (`https://cluster.freethegnomes.org`) and Homepage, Uptime Kuma, Beszel, AdGuard Home and Home Assistant (`https://<app>-cluster.freethegnomes.org`) are also published behind Cloudflare Access ([cloudflare-tunnel.md](cloudflare-tunnel.md)).

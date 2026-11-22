@@ -27,7 +27,7 @@ GitOps config for a single-node k3s cluster (`k3s-node`, Rancher + Fleet). Pushi
 
 Everything is served over HTTPS from an internal CA (trust it on your devices: [docs/ingress.md](docs/ingress.md)). DNS is a UniFi wildcard `*.k3s-node.home`.
 
-Homepage, Uptime Kuma, Beszel, AdGuard Home and Home Assistant are also reachable from the internet at `https://<app>.cluster.freethegnomes.org`, through a Cloudflare Tunnel and behind a Cloudflare Access login ([docs/cloudflare-tunnel.md](docs/cloudflare-tunnel.md)).
+Rancher (`https://cluster.freethegnomes.org`) and Homepage, Uptime Kuma, Beszel, AdGuard Home and Home Assistant (`https://<app>-cluster.freethegnomes.org`) are also reachable from the internet, through a Cloudflare Tunnel and behind a Cloudflare Access login ([docs/cloudflare-tunnel.md](docs/cloudflare-tunnel.md)).
 
 ## Everyday tasks
 

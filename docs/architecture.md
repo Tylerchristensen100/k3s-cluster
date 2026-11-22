@@ -11,7 +11,7 @@ Rancher (Fleet) ───────────────► k3s single node
                       ├─ cert-manager (internal CA)   ── TLS certs for every Ingress
                       ├─ local-path provisioner       ── PVCs on node disk
                       ├─ sealed-secrets controller    ── decrypts *.sealed.yaml from Git
-                      ├─ cloudflared (Cloudflare Tunnel) ── *.cluster.freethegnomes.org -> Traefik, behind Cloudflare Access
+                      ├─ cloudflared (Cloudflare Tunnel) ── (<app>-)cluster.freethegnomes.org -> Traefik, behind Access
                       └─ apps: home-assistant, homepage, uptime-kuma, sealed-secrets-web, messages-archiver
 ```
 
@@ -22,7 +22,7 @@ Rancher (Fleet) ───────────────► k3s single node
 - **Traefik** – ships with k3s, runs in `kube-system`, exposed through the built-in ServiceLB on the node's ports 80/443. `infrastructure/traefik` adds the HTTP-to-HTTPS redirect.
 - **cert-manager** – installed by Rancher. `infrastructure/cert-manager-issuers` creates a self-signed CA and the `k3s-node-ca-issuer` ClusterIssuer.
 - **Sealed Secrets** – `infrastructure/sealed-secrets` (controller) and `apps/sealed-secrets-web` (seal-only web UI). See [secrets.md](secrets.md).
-- **Cloudflare Tunnel** – `infrastructure/cloudflare-tunnel` runs cloudflared (chart), with its credentials, NetworkPolicy and quota in `infrastructure/cloudflare-tunnel-config` (outbound only, no open ports). It forwards `*.cluster.freethegnomes.org` to Traefik; Cloudflare Access does the login. An app is public only if its Ingress lists the public host. See [cloudflare-tunnel.md](cloudflare-tunnel.md).
+- **Cloudflare Tunnel** – `infrastructure/cloudflare-tunnel` runs cloudflared (chart), with its credentials, NetworkPolicy and quota in `infrastructure/cloudflare-tunnel-config` (outbound only, no open ports). It forwards `cluster.freethegnomes.org` (Rancher, via `infrastructure/rancher-public`) and `<app>-cluster.freethegnomes.org` to Traefik; Cloudflare Access does the login. A name is public only with a tunnel rule, an Ingress host, a DNS record and an Access hostname. See [cloudflare-tunnel.md](cloudflare-tunnel.md).
 
 ## Bundle ordering
 

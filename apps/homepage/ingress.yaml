@@ -10,7 +10,7 @@ spec:
   tls:
     - hosts:
         - homepage.k3s-node.home
-        - homepage.cluster.freethegnomes.org # via Cloudflare Tunnel + Access
+        - homepage-cluster.freethegnomes.org # via Cloudflare Tunnel + Access
       secretName: homepage-tls
   rules:
     - host: homepage.k3s-node.home
@@ -23,7 +23,7 @@ spec:
                 name: homepage
                 port:
                   name: http
-    - host: homepage.cluster.freethegnomes.org
+    - host: homepage-cluster.freethegnomes.org
       http:
         paths:
           - path: /

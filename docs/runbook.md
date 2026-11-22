@@ -38,6 +38,7 @@ kubectl -n cert-manager get secret k3s-node-ca-secret -o jsonpath='{.data.ca\.cr
 
 | Symptom | Cause / fix |
 | --- | --- |
+| `ImagePullBackOff` with `lookup registry-1.docker.io: Try again` | The node's own DNS (`127.0.0.53`) is being redirected to AdGuard Home by its port-53 svclb, and AdGuard isn't answering. Fix on the node: `sudo ln -sf /run/systemd/resolve/resolv.conf /etc/resolv.conf` ([adguard-home.md](adguard-home.md#how-it-is-exposed)). |
 | `ImagePullBackOff` for `messages-archiver:<tag>` | The image was built (podman) but not imported into k3s containerd, which needs sudo: `podman save docker.io/library/messages-archiver:<tag> \| sudo k3s ctr images import -`, verify with `sudo k3s ctr images ls \| grep messages-archiver`, then delete the pod. `scripts/build-messages-archiver.sh` does all of it. |
 | Homepage crash-loops, log says `Host validation failed for: <pod ip>:3000` | Homepage rejects Host headers not in `HOMEPAGE_ALLOWED_HOSTS`, and kubelet probes use the pod IP. The probes in `apps/homepage/deployment.yaml` send `Host: homepage.k3s-node.home`; any new probe must too. |
 | Pod `CreateContainerConfigError` | A referenced Secret/ConfigMap key doesn't exist. `kubectl describe pod` names it. For sealed secrets, check key names match what the chart expects (the messages-archiver values map `drive_client_id`/`drive_client_secret`). |

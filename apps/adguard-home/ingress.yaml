@@ -10,7 +10,7 @@ spec:
   tls:
     - hosts:
         - adguard-home.k3s-node.home
-        - adguard-home.cluster.freethegnomes.org # via Cloudflare Tunnel + Access
+        - adguard-home-cluster.freethegnomes.org # via Cloudflare Tunnel + Access
       secretName: adguard-home-tls
   rules:
     - host: adguard-home.k3s-node.home
@@ -23,7 +23,7 @@ spec:
                 name: adguard-home
                 port:
                   name: http
-    - host: adguard-home.cluster.freethegnomes.org
+    - host: adguard-home-cluster.freethegnomes.org
       http:
         paths:
           - path: /

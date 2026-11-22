@@ -27,7 +27,7 @@ Point every subdomain at the node's IP. Easiest: one wildcard record.
 | --- | --- |
 | **This setup (LAN-only)** | UniFi local DNS: `*.k3s-node.home → <node LAN IP>` (wildcard; `k3s-node.home` itself keeps its own record for Rancher) |
 | Public | `A *.example.com → <public IP>` (forward 80/443 on your router to the node) |
-| **This setup (public, selected apps)** | Cloudflare: proxied CNAME `*.cluster.freethegnomes.org → <tunnel-id>.cfargotunnel.com`; apps add `<app>.cluster.freethegnomes.org` to their Ingress ([cloudflare-tunnel.md](cloudflare-tunnel.md)) |
+| **This setup (public, selected apps)** | Cloudflare Tunnel: one proxied CNAME per name (`cluster`, `<app>-cluster`.freethegnomes.org → `<tunnel-id>.cfargotunnel.com`); apps add `<app>-cluster.freethegnomes.org` to their Ingress. One level only: the free edge cert doesn't cover `*.cluster.freethegnomes.org` ([cloudflare-tunnel.md](cloudflare-tunnel.md)) |
 
 ## TLS (self-signed internal CA)
 

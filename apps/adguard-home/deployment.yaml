@@ -48,9 +48,11 @@ spec:
               port: http
             initialDelaySeconds: 5
             periodSeconds: 10
+          # Not dns-tcp: AdGuard opens :53 only after the first-run wizard, so probing it
+          # kills the pod every 90s and the wizard can never be completed.
           livenessProbe:
             tcpSocket:
-              port: dns-tcp
+              port: http
             initialDelaySeconds: 30
             periodSeconds: 30
           resources:

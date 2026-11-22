@@ -7,6 +7,7 @@ Network-wide DNS resolver with caching and ad/tracker blocking. Admin UI: `https
 - Admin UI: Traefik ingress like every other app (container port 3000).
 - DNS: `Service adguard-home-dns` (type `LoadBalancer`, k3s ServiceLB) publishes UDP/TCP 53 on the node IP (`192.168.0.246`). `externalTrafficPolicy: Local` keeps real client IPs in the query log.
 - Port 53 on the node must be free. If `systemd-resolved` holds it, the svclb pod stays `Pending`; check with `ss -lunp | grep :53` on the node.
+- **The node must not resolve through `127.0.0.53`.** The svclb host-port rule for 53 also catches the node's own lookups to the systemd-resolved stub and sends them to AdGuard. If AdGuard is down (or not set up yet) the node loses DNS and image pulls fail with `lookup registry-1.docker.io: Try again`. On the node, point `/etc/resolv.conf` at the upstream list instead of the stub: `sudo ln -sf /run/systemd/resolve/resolv.conf /etc/resolv.conf`. Check: `getent hosts github.com`.
 
 ## First run
 

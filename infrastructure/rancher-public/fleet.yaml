@@ -1,0 +1,7 @@
+# Extra Ingress that publishes the Rancher UI as cluster.freethegnomes.org through the
+# Cloudflare Tunnel (behind Cloudflare Access). Rancher itself is not managed by this repo;
+# its own Helm release keeps the k3s-node.home Ingress. See docs/cloudflare-tunnel.md.
+defaultNamespace: cattle-system
+
+dependsOn:
+  - name: github-infrastructure-cert-manager-issuers

@@ -10,7 +10,7 @@ spec:
   tls:
     - hosts:
         - uptime-kuma.k3s-node.home
-        - uptime-kuma.cluster.freethegnomes.org # via Cloudflare Tunnel + Access
+        - uptime-kuma-cluster.freethegnomes.org # via Cloudflare Tunnel + Access
       secretName: uptime-kuma-tls
   rules:
     - host: uptime-kuma.k3s-node.home
@@ -23,7 +23,7 @@ spec:
                 name: uptime-kuma
                 port:
                   name: http
-    - host: uptime-kuma.cluster.freethegnomes.org
+    - host: uptime-kuma-cluster.freethegnomes.org
       http:
         paths:
           - path: /

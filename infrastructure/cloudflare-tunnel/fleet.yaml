@@ -1,7 +1,9 @@
-# Cloudflare Tunnel (cloudflared): publishes *.cluster.freethegnomes.org through Cloudflare,
-# behind Cloudflare Access. No inbound ports are opened; cloudflared dials out to Cloudflare.
-# All tunnel traffic goes to Traefik, so an app is only reachable if its Ingress lists
-# <app>.cluster.freethegnomes.org. Setup and the Access policy: docs/cloudflare-tunnel.md.
+# Cloudflare Tunnel (cloudflared): publishes cluster.freethegnomes.org (Rancher) and
+# <app>-cluster.freethegnomes.org through Cloudflare, behind Cloudflare Access. No inbound
+# ports are opened; cloudflared dials out to Cloudflare. Names are one level deep on purpose:
+# Cloudflare's free certificate covers *.freethegnomes.org only, not *.cluster.freethegnomes.org.
+# Each name needs: a rule below, the host in an Ingress, a DNS record and the Access app
+# (scripts/lint.py checks the first two match). Setup: docs/cloudflare-tunnel.md.
 defaultNamespace: cloudflare-tunnel
 
 dependsOn:
@@ -26,11 +28,31 @@ helm:
       # credentials.json comes from the SealedSecret in infrastructure/cloudflare-tunnel-config, not from chart values,
       # so no account id / tunnel secret is ever in Git in plain text.
       secretName: cloudflare-tunnel-credentials
+      # cloudflared forwards the original Host header, and Traefik routes on it.
+      # The Traefik certificate comes from the internal CA, which cloudflared doesn't trust;
+      # this hop never leaves the cluster.
       ingress:
-        # cloudflared forwards the original Host header, and Traefik routes on it.
-        # The Traefik certificate comes from the internal CA, which cloudflared doesn't trust;
-        # this hop never leaves the cluster.
-        - hostname: "*.cluster.freethegnomes.org"
+        - hostname: cluster.freethegnomes.org
+          service: https://traefik.kube-system.svc.cluster.local:443
+          originRequest:
+            noTLSVerify: true
+        - hostname: homepage-cluster.freethegnomes.org
+          service: https://traefik.kube-system.svc.cluster.local:443
+          originRequest:
+            noTLSVerify: true
+        - hostname: uptime-kuma-cluster.freethegnomes.org
+          service: https://traefik.kube-system.svc.cluster.local:443
+          originRequest:
+            noTLSVerify: true
+        - hostname: beszel-cluster.freethegnomes.org
+          service: https://traefik.kube-system.svc.cluster.local:443
+          originRequest:
+            noTLSVerify: true
+        - hostname: adguard-home-cluster.freethegnomes.org
+          service: https://traefik.kube-system.svc.cluster.local:443
+          originRequest:
+            noTLSVerify: true
+        - hostname: home-assistant-cluster.freethegnomes.org
           service: https://traefik.kube-system.svc.cluster.local:443
           originRequest:
             noTLSVerify: true

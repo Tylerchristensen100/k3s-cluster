@@ -14,7 +14,11 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 DOMAIN = ".k3s-node.home"
-PUBLIC_DOMAIN = ".cluster.freethegnomes.org"  # served via Cloudflare Tunnel (infrastructure/cloudflare-tunnel)
+# Public names served via Cloudflare Tunnel (infrastructure/cloudflare-tunnel). One level deep only:
+# Cloudflare's free edge certificate covers *.freethegnomes.org, not *.cluster.freethegnomes.org.
+PUBLIC_HOST = re.compile(r"^(cluster|[a-z0-9-]+-cluster)\.freethegnomes\.org$")
+TUNNEL_FLEET = "infrastructure/cloudflare-tunnel/fleet.yaml"
+public_hosts: dict[str, Path] = {}
 ISSUER = "k3s-node-ca-issuer"
 GITREPO_NAME = "github"  # name of the Fleet GitRepo; bundle names are <name>-<path with dashes>
 BUNDLE_ROOTS = ("apps", "infrastructure")
@@ -151,10 +155,26 @@ def check_ingress(f: Path, x: dict) -> None:
     hosts = [r.get("host") for r in spec.get("rules") or []]
     tls_hosts = {h for t in spec.get("tls") or [] for h in t.get("hosts") or []}
     for h in hosts:
-        if not h or not h.endswith((DOMAIN, PUBLIC_DOMAIN)):
-            err(f, f"Ingress/{name}: host '{h}' should end with {DOMAIN} (or {PUBLIC_DOMAIN} to publish it)")
+        if h and PUBLIC_HOST.match(h):
+            public_hosts[h] = f
+        elif not h or not h.endswith(DOMAIN):
+            err(f, f"Ingress/{name}: host '{h}' should be <app>{DOMAIN}, or <app>-cluster.freethegnomes.org to publish it")
         if h not in tls_hosts:
             err(f, f"Ingress/{name}: host '{h}' is not covered by spec.tls")
+
+
+def check_tunnel() -> None:
+    """Every public Ingress host needs a cloudflared rule, and every rule a matching Ingress."""
+    f = ROOT / TUNNEL_FLEET
+    if not f.exists():
+        return
+    conf = (load_docs(f) or [{}])[0]
+    rules = (((conf.get("helm") or {}).get("values") or {}).get("cloudflare") or {}).get("ingress") or []
+    tunnel_hosts = {r.get("hostname") for r in rules if r.get("hostname")}
+    for h in sorted(tunnel_hosts - public_hosts.keys()):
+        err(f, f"tunnel rule for '{h}' but no Ingress lists it (Traefik would 404)")
+    for h in sorted(public_hosts.keys() - tunnel_hosts):
+        err(public_hosts[h], f"public host '{h}' has no rule in {TUNNEL_FLEET} (the tunnel would 404)")
 
 
 def check_dependencies(names: set[str]) -> None:
@@ -237,6 +257,7 @@ def check_docs() -> None:
 def main() -> int:
     names = check_bundles()
     check_app_manifests()
+    check_tunnel()
     check_dependencies(names)
     check_gitrepo()
     check_repo_hygiene()
