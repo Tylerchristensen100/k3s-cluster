@@ -11,6 +11,7 @@ Rancher (Fleet) ───────────────► k3s single node
                       ├─ cert-manager (internal CA)   ── TLS certs for every Ingress
                       ├─ local-path provisioner       ── PVCs on node disk
                       ├─ sealed-secrets controller    ── decrypts *.sealed.yaml from Git
+                      ├─ cloudflared (Cloudflare Tunnel) ── *.cluster.freethegnomes.org -> Traefik, behind Cloudflare Access
                       └─ apps: home-assistant, homepage, uptime-kuma, sealed-secrets-web, messages-archiver
 ```
 
@@ -21,6 +22,7 @@ Rancher (Fleet) ───────────────► k3s single node
 - **Traefik** – ships with k3s, runs in `kube-system`, exposed through the built-in ServiceLB on the node's ports 80/443. `infrastructure/traefik` adds the HTTP-to-HTTPS redirect.
 - **cert-manager** – installed by Rancher. `infrastructure/cert-manager-issuers` creates a self-signed CA and the `k3s-node-ca-issuer` ClusterIssuer.
 - **Sealed Secrets** – `infrastructure/sealed-secrets` (controller) and `apps/sealed-secrets-web` (seal-only web UI). See [secrets.md](secrets.md).
+- **Cloudflare Tunnel** – `infrastructure/cloudflare-tunnel` runs cloudflared (outbound only, no open ports). It forwards `*.cluster.freethegnomes.org` to Traefik; Cloudflare Access does the login. An app is public only if its Ingress lists the public host. See [cloudflare-tunnel.md](cloudflare-tunnel.md).
 
 ## Bundle ordering
 
@@ -28,7 +30,7 @@ Rancher (Fleet) ───────────────► k3s single node
 
 ```text
 cert-manager-issuers ──► home-assistant, homepage, uptime-kuma, sealed-secrets-web ──┐
-sealed-secrets ─────────► sealed-secrets-web                                         │
+sealed-secrets ─────────► sealed-secrets-web, cloudflare-tunnel                      │
 apps/messages-archiver (namespace + sealed secret) ──► [private repo chart bundle]   ┘
 ```
 

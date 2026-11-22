@@ -10,9 +10,20 @@ spec:
   tls:
     - hosts:
         - beszel.k3s-node.home
+        - beszel.cluster.freethegnomes.org # via Cloudflare Tunnel + Access
       secretName: beszel-tls
   rules:
     - host: beszel.k3s-node.home
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: beszel
+                port:
+                  name: http
+    - host: beszel.cluster.freethegnomes.org
       http:
         paths:
           - path: /

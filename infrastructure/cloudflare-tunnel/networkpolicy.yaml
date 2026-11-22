@@ -1,0 +1,54 @@
+# cloudflared may only talk to DNS, Traefik, and Cloudflare's edge on the public internet.
+# It cannot reach app pods directly, other cluster services, or the LAN.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: cloudflare-tunnel
+  namespace: cloudflare-tunnel
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: cloudflare-tunnel
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress: [] # nothing connects in; the tunnel is outbound-only (kubelet probes are not affected)
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # Traefik's websecure entrypoint (Service port 443 -> container port 8443).
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+      ports:
+        - protocol: TCP
+          port: 8443
+    # Cloudflare edge: 7844 for the tunnel (QUIC over UDP, HTTP/2 over TCP), 443 for the API.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8 # includes pod 10.42/16 and service 10.43/16 CIDRs
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+      ports:
+        - protocol: UDP
+          port: 7844
+        - protocol: TCP
+          port: 7844
+        - protocol: TCP
+          port: 443

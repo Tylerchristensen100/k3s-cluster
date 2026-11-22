@@ -10,9 +10,20 @@ spec:
   tls:
     - hosts:
         - home-assistant.k3s-node.home
+        - home-assistant.cluster.freethegnomes.org # via Cloudflare Tunnel + Access
       secretName: home-assistant-tls
   rules:
     - host: home-assistant.k3s-node.home
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: home-assistant
+                port:
+                  name: http
+    - host: home-assistant.cluster.freethegnomes.org
       http:
         paths:
           - path: /

@@ -14,6 +14,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 DOMAIN = ".k3s-node.home"
+PUBLIC_DOMAIN = ".cluster.freethegnomes.org"  # served via Cloudflare Tunnel (infrastructure/cloudflare-tunnel)
 ISSUER = "k3s-node-ca-issuer"
 GITREPO_NAME = "github"  # name of the Fleet GitRepo; bundle names are <name>-<path with dashes>
 BUNDLE_ROOTS = ("apps", "infrastructure")
@@ -145,8 +146,8 @@ def check_ingress(f: Path, x: dict) -> None:
     hosts = [r.get("host") for r in spec.get("rules") or []]
     tls_hosts = {h for t in spec.get("tls") or [] for h in t.get("hosts") or []}
     for h in hosts:
-        if not h or not h.endswith(DOMAIN):
-            err(f, f"Ingress/{name}: host '{h}' should end with {DOMAIN}")
+        if not h or not h.endswith((DOMAIN, PUBLIC_DOMAIN)):
+            err(f, f"Ingress/{name}: host '{h}' should end with {DOMAIN} (or {PUBLIC_DOMAIN} to publish it)")
         if h not in tls_hosts:
             err(f, f"Ingress/{name}: host '{h}' is not covered by spec.tls")
 

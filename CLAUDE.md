@@ -5,7 +5,7 @@ GitOps repo for a **single-node k3s cluster** managed through **Rancher** (Fleet
 ## Layout
 
 - `apps/<name>/` – one directory per application (each is its own Fleet bundle).
-- `infrastructure/<name>/` – cluster-wide config (cert-manager issuers, Traefik tweaks, Sealed Secrets controller).
+- `infrastructure/<name>/` – cluster-wide config (cert-manager issuers, Traefik tweaks, Sealed Secrets controller, Cloudflare Tunnel).
 - `fleet/*.yaml` – Fleet `GitRepo` definitions, applied by hand; **must stay outside** the GitRepo's scanned paths.
 - `scripts/` – `lint.py` (static checks), `check-cluster.sh` (live read-only health), `seal.sh`, `build-messages-archiver.sh`.
 - `certs/sealed-secrets-pub.pem` – public sealing cert (safe to commit). No other keys/certs.

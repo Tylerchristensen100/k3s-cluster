@@ -1,0 +1,43 @@
+# Cloudflare Tunnel (cloudflared): publishes *.cluster.freethegnomes.org through Cloudflare,
+# behind Cloudflare Access. No inbound ports are opened; cloudflared dials out to Cloudflare.
+# All tunnel traffic goes to Traefik, so an app is only reachable if its Ingress lists
+# <app>.cluster.freethegnomes.org. Setup and the Access policy: docs/cloudflare-tunnel.md.
+defaultNamespace: cloudflare-tunnel
+
+dependsOn:
+  - name: github-infrastructure-sealed-secrets
+
+helm:
+  repo: https://cloudflare.github.io/helm-charts
+  chart: cloudflare-tunnel
+  version: 0.3.2 # chart appVersion is 2024.8.3; image.tag overrides it
+  releaseName: cloudflare-tunnel
+  values:
+    fullnameOverride: cloudflare-tunnel
+    image:
+      tag: 2026.11.1
+    # Two connectors so a pod restart or rollout doesn't drop the tunnel.
+    replicaCount: 2
+    cloudflare:
+      # Locally-managed tunnel created with `cloudflared tunnel create k3s-cluster`
+      # (id acc42ed8-a734-4358-b9d3-679f16b7fbc0; DNS target acc42ed8-a734-4358-b9d3-679f16b7fbc0.cfargotunnel.com).
+      tunnelName: k3s-cluster
+      # credentials.json comes from the SealedSecret in this directory, not from chart values,
+      # so no account id / tunnel secret is ever in Git in plain text.
+      secretName: cloudflare-tunnel-credentials
+      ingress:
+        # cloudflared forwards the original Host header, and Traefik routes on it.
+        # The Traefik certificate comes from the internal CA, which cloudflared doesn't trust;
+        # this hop never leaves the cluster.
+        - hostname: "*.cluster.freethegnomes.org"
+          service: https://traefik.kube-system.svc.cluster.local:443
+          originRequest:
+            noTLSVerify: true
+      # (the chart appends a final `service: http_status:404` catch-all)
+    resources:
+      requests:
+        cpu: 20m
+        memory: 64Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi

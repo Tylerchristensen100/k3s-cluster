@@ -5,7 +5,7 @@ GitOps config for a single-node k3s cluster (`k3s-node`, Rancher + Fleet). Pushi
 | Path | Contents |
 | --- | --- |
 | `apps/` | One directory (= one Fleet bundle) per application |
-| `infrastructure/` | Cluster-wide config: Traefik HTTPS redirect, cert-manager CA issuers, Sealed Secrets controller |
+| `infrastructure/` | Cluster-wide config: Traefik HTTPS redirect, cert-manager CA issuers, Sealed Secrets controller, Cloudflare Tunnel |
 | `fleet/` | Fleet `GitRepo` definitions, applied once by hand (never inside a scanned path) |
 | `scripts/` | `lint.py` (static checks), `check-cluster.sh` (live health), `seal.sh`, `build-messages-archiver.sh` |
 | `certs/` | Sealed Secrets **public** certificate (encrypt-only) |
@@ -26,6 +26,8 @@ GitOps config for a single-node k3s cluster (`k3s-node`, Rancher + Fleet). Pushi
 | Messages Archiver (private app) | `https://messages-archiver.k3s-node.home` |
 
 Everything is served over HTTPS from an internal CA (trust it on your devices: [docs/ingress.md](docs/ingress.md)). DNS is a UniFi wildcard `*.k3s-node.home`.
+
+Homepage, Uptime Kuma, Beszel, AdGuard Home and Home Assistant are also reachable from the internet at `https://<app>.cluster.freethegnomes.org`, through a Cloudflare Tunnel and behind a Cloudflare Access login ([docs/cloudflare-tunnel.md](docs/cloudflare-tunnel.md)).
 
 ## Everyday tasks
 
