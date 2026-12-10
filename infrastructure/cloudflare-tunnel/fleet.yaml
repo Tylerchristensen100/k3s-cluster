@@ -18,7 +18,7 @@ helm:
   values:
     fullnameOverride: cloudflare-tunnel
     image:
-      tag: 2026.11.1
+      tag: 2026.12.0
     # Two connectors so a pod restart or rollout doesn't drop the tunnel.
     replicaCount: 2
     cloudflare:
